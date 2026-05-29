@@ -1,0 +1,95 @@
+<div class="container">
+  <h1>In-Memory Database Manager</h1>
+
+  <div class="section">
+    <h2>Create Table</h2>
+    <input [(ngModel)]="newTableName" placeholder="Table Name" />
+    <div *ngFor="let col of newColumns; let i = index" class="column-input">
+      <input [(ngModel)]="col.name" placeholder="Column Name" />
+      <select [(ngModel)]="col.dataType">
+        <option value="String">String</option>
+        <option value="Int">Int</option>
+        <option value="Bool">Bool</option>
+      </select>
+      <button (click)="removeColumn(i)">Remove</button>
+    </div>
+    <button (click)="addColumn()">Add Column</button>
+    <button (click)="createTable()">Create Table</button>
+  </div>
+
+  <div class="section">
+    <h2>Select Table</h2>
+    <select [(ngModel)]="selectedTable" (change)="onTableSelect()">
+      <option *ngFor="let table of tables" [value]="table">{{table}}</option>
+    </select>
+  </div>
+
+  <div class="section" *ngIf="selectedTable">
+    <h2>Insert Row</h2>
+    <div *ngFor="let col of currentSchema?.columns" class="row-input">
+      <label>{{col.name}} ({{col.dataType}}):</label>
+      <input [(ngModel)]="newRowValues[col.name]" 
+             [type]="col.dataType === 'Int' ? 'number' : col.dataType === 'Bool' ? 'checkbox' : 'text'" />
+    </div>
+    <button (click)="insertRow()">Insert</button>
+  </div>
+
+  <div class="section" *ngIf="selectedTable">
+    <h2>Query</h2>
+    <div class="query-builder">
+      <select [(ngModel)]="queryColumn">
+        <option *ngFor="let col of currentSchema?.columns" [value]="col.name">{{col.name}}</option>
+      </select>
+      <select [(ngModel)]="queryOperator">
+        <option value="=">=</option>
+        <option value=">">></option>
+        <option value="<"><</option>
+      </select>
+      <input [(ngModel)]="queryValue" placeholder="Value" />
+      <button (click)="executeQuery()">Query</button>
+    </div>
+  </div>
+
+  <div class="section" *ngIf="queryResults.length > 0">
+    <h2>Results</h2>
+    <table>
+      <thead>
+        <tr>
+          <th *ngFor="let col of currentSchema?.columns">{{col.name}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of queryResults">
+          <td *ngFor="let col of currentSchema?.columns">{{row.values[col.name]}}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section" *ngIf="selectedTable">
+    <h2>Update</h2>
+    <input [(ngModel)]="updateColumn" placeholder="Column to match" />
+    <input [(ngModel)]="updateValue" placeholder="Value to match" />
+    <input [(ngModel)]="updateNewColumn" placeholder="Column to update" />
+    <input [(ngModel)]="updateNewValue" placeholder="New value" />
+    <button (click)="updateRows()">Update</button>
+  </div>
+
+  <div class="section" *ngIf="selectedTable">
+    <h2>Delete</h2>
+    <input [(ngModel)]="deleteColumn" placeholder="Column" />
+    <input [(ngModel)]="deleteValue" placeholder="Value" />
+    <button (click)="deleteRows()">Delete</button>
+  </div>
+
+  <div class="section" *ngIf="selectedTable">
+    <h2>Clone Table</h2>
+    <input [(ngModel)]="cloneTableName" placeholder="New Table Name" />
+    <button (click)="cloneTable()">Clone</button>
+  </div>
+
+  <div class="logs">
+    <h3>Logs</h3>
+    <div *ngFor="let log of logs" class="log-entry">{{log}}</div>
+  </div>
+</div>
